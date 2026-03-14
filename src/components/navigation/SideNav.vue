@@ -234,7 +234,6 @@ const navItems = computed(() => {
     return [
       { name: 'Dashboard',     route: '/super-admin',               icon: LayoutDashboard },
       { name: 'Campuses',      route: '/super-admin/campuses',      icon: Building2 },
-      { name: 'Notifications', route: '/super-admin/notifications', icon: Bell },
       { name: 'Subscriptions', route: '/super-admin/subscriptions', icon: CreditCard },
       { name: 'Profile',       route: '/dashboard/profile',         icon: User },
     ]
