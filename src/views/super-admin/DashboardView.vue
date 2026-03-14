@@ -83,7 +83,7 @@
           <div class="bg-black rounded-[40px] p-8 relative overflow-hidden group shadow-xl shadow-black/10">
             <!-- Background Pattern -->
             <div class="absolute right-0 top-0 h-full w-1/3 opacity-20 pointer-events-none group-hover:scale-110 transition-transform duration-700">
-               <img src="/images/login-aura-logo.jpg" class="w-full h-full object-contain rotate-12 translate-x-1/4" alt="" />
+               <img src="/logos/aura_logo_white.png" class="w-full h-full object-contain rotate-12 translate-x-1/4" alt="" />
             </div>
             
             <div class="relative z-10 flex flex-col gap-6">
@@ -105,94 +105,52 @@
 
         <!-- Quick Actions & System Health (Right) -->
         <div class="w-full lg:w-[380px] flex flex-col gap-6">
-          <!-- Quick Actions (Moved Up) -->
-          <div class="rounded-[40px] p-8 shadow-sm border" style="background: var(--color-card-bg); border-color: var(--color-border);">
-            <h3 class="text-xl font-black mb-6" style="color: var(--color-text-primary);">Quick Actions</h3>
-            <div class="grid grid-cols-2 gap-4">
-              <button 
-                @click="showAddModal = true"
-                class="flex flex-col items-center justify-center gap-3 p-6 rounded-[32px] hover:scale-105 transition-all group border border-transparent shadow-sm"
-                style="background: var(--color-input-bg);"
-              >
-                <Plus :size="24" class="group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);" />
-                <span class="text-[11px] font-black uppercase tracking-widest text-center group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);">New<br/>Campus</span>
-              </button>
-              <button 
-                @click="navigate('/super-admin/campuses')"
-                class="flex flex-col items-center justify-center gap-3 p-6 rounded-[32px] hover:scale-105 transition-all group border border-transparent shadow-sm"
-                style="background: var(--color-input-bg);"
-              >
-                <Users :size="24" class="group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);" />
-                <span class="text-[11px] font-black uppercase tracking-widest text-center group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);">Manage<br/>Admins</span>
-              </button>
-              <button class="flex flex-col items-center justify-center gap-3 p-6 rounded-[32px] hover:scale-105 transition-all group border border-transparent shadow-sm" style="background: var(--color-input-bg);">
-                <FileText :size="24" class="group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);" />
-                <span class="text-[11px] font-black uppercase tracking-widest text-center group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);">Billing<br/>History</span>
-              </button>
-              <button class="flex flex-col items-center justify-center gap-3 p-6 rounded-[32px] hover:scale-105 transition-all group border border-transparent shadow-sm" style="background: var(--color-input-bg);">
-                <Settings :size="24" class="group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);" />
-                <span class="text-[11px] font-black uppercase tracking-widest text-center group-hover:text-[#6366F1] transition-colors" style="color: var(--color-text-muted);">Global<br/>Config</span>
-              </button>
+            <div 
+              @click="navigate('/super-admin/notifications')"
+              class="p-8 rounded-[40px] border cursor-pointer group transition-all duration-300 hover:scale-[1.02] relative overflow-hidden shadow-sm"
+              style="background: var(--color-card-bg); border-color: var(--color-border);"
+            >
+              <div class="absolute -right-10 -top-10 w-32 h-32 bg-[var(--color-primary)] opacity-[0.03] rounded-full blur-2xl group-hover:opacity-[0.1] transition-all duration-500"></div>
+              
+              <div class="flex flex-col gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-[var(--color-primary)] flex items-center justify-center text-white shadow-lg shadow-[var(--color-primary)]/20">
+                  <Send :size="24" />
+                </div>
+                <div>
+                  <h3 class="text-xl font-black" style="color: var(--color-text-primary);">Communications</h3>
+                  <p class="text-sm font-bold opacity-60" style="color: var(--color-text-muted);">Dispatch notifications and manage preference logs.</p>
+                </div>
+                <div class="flex items-center gap-2 text-[var(--color-primary)] font-black text-xs uppercase tracking-widest mt-2">
+                  Manage Messaging <ArrowRight :size="14" />
+                </div>
+              </div>
             </div>
-          </div>
 
-          
+            <div 
+              @click="navigate('/super-admin/subscriptions')"
+              class="p-8 rounded-[40px] border cursor-pointer group transition-all duration-300 hover:scale-[1.02] relative overflow-hidden shadow-sm"
+              style="background: var(--color-card-bg); border-color: var(--color-border);"
+            >
+              <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-500 opacity-[0.03] rounded-full blur-2xl group-hover:opacity-[0.1] transition-all duration-500"></div>
+              
+              <div class="flex flex-col gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                  <CreditCard :size="24" />
+                </div>
+                <div>
+                  <h3 class="text-xl font-black" style="color: var(--color-text-primary);">Subscriptions</h3>
+                  <p class="text-sm font-bold opacity-60" style="color: var(--color-text-muted);">Manage billing plans and campus usage limits.</p>
+                </div>
+                <div class="flex items-center gap-2 text-emerald-500 font-black text-xs uppercase tracking-widest mt-2">
+                  Configure Plans <ArrowRight :size="14" />
+                </div>
+              </div>
+            </div>
+            
+
         </div>
       </div>
     </div>
-
-    <!-- Register Modal -->
-    <Transition name="fade">
-      <div v-if="showAddModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/85 backdrop-blur-md" @click="showAddModal = false"></div>
-        <div class="rounded-[40px] w-full max-w-xl p-10 relative z-10 shadow-2xl transition-all duration-300 transform scale-100 border" style="background: var(--color-card-bg); border-color: var(--color-border);">
-          <h2 class="text-2xl font-black mb-2" style="color: var(--color-text-primary);">Register New Campus</h2>
-          <p class="font-bold mb-8" style="color: var(--color-text-muted);">Onboard a new university to the system.</p>
-          
-          <div class="flex flex-col gap-5">
-            <div class="flex flex-col gap-2">
-              <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Full University Name</label>
-              <input v-model="newCampus.name" type="text" placeholder="e.g. Technological University" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all" style="background: var(--color-input-bg); color: var(--color-text-always-dark);" />
-            </div>
-            <div class="flex flex-col gap-2">
-              <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Location</label>
-              <input v-model="newCampus.location" type="text" placeholder="City, Country" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all font-black" style="background: var(--color-input-bg); color: var(--color-text-always-dark);" />
-            </div>
-            <div class="flex flex-col gap-2">
-               <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Subscription Plan</label>
-               <select v-model="newCampus.plan" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all font-black" style="background: var(--color-input-bg); color: var(--color-text-always-dark);">
-                 <option>Standard Plan</option>
-                 <option>Advanced Plan</option>
-                 <option>Enterprise Elite</option>
-               </select>
-            </div>
-            
-            <div class="h-px bg-black/5 my-2" style="background: var(--color-border);"></div>
-            <p class="text-[11px] font-black uppercase tracking-widest" style="color: var(--color-text-muted);">Admin Credentials</p>
-
-            <div class="flex flex-col gap-2">
-              <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Admin Name</label>
-              <input v-model="newCampus.adminName" type="text" placeholder="Full Name" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all font-black" style="background: var(--color-input-bg); color: var(--color-text-always-dark);" />
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Admin Gmail</label>
-              <input v-model="newCampus.adminEmail" type="email" placeholder="email@gmail.com" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all font-black" style="background: var(--color-input-bg); color: var(--color-text-always-dark);" />
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <label class="text-[12px] font-black uppercase tracking-widest ml-4" style="color: var(--color-text-muted);">Account Password</label>
-              <input v-model="newCampus.adminPassword" type="password" placeholder="••••••••" class="w-full border-none rounded-full px-6 py-4 font-bold outline-none focus:ring-4 focus:ring-[#6366F1]/20 transition-all font-black" style="background: var(--color-input-bg); color: var(--color-text-always-dark);" />
-            </div>
-          </div>
-
-          <div class="flex gap-4 mt-10">
-            <button @click="showAddModal = false" class="flex-1 py-4 rounded-full font-bold transition-all" style="background: var(--color-input-bg); color: var(--color-text-primary);">Cancel</button>
-            <button @click="handleRegister" class="flex-1 py-4 rounded-full font-black text-white hover:scale-105 transition-all shadow-lg shadow-[#6366F1]/20" style="background: var(--color-primary);">Register Campus</button>
-          </div>
-        </div>
-      </div>
-    </Transition>
 
     <!-- Premium Logout Confirmation Modal -->
     <Transition name="fade">
@@ -231,6 +189,8 @@
         </div>
       </div>
     </Transition>
+
+
   </div>
 </template>
 
@@ -240,7 +200,8 @@ import { useRouter } from 'vue-router'
 import { 
   Search, Bell, Moon, TrendingUp, Building2, Users, Calendar, 
   ArrowRight, ChevronRight, Activity, Globe, ShieldCheck,
-  ExternalLink, Plus, FileText, Settings, LogOut, LayoutDashboard
+  ExternalLink, Plus, FileText, Settings, LogOut, LayoutDashboard, CreditCard,
+  Send
 } from 'lucide-vue-next'
 import { isDarkMode, toggleDarkMode } from '@/config/theme.js'
 import { useAuth } from '@/composables/useAuth.js'
@@ -252,17 +213,7 @@ const { logout } = useAuth()
 const router = useRouter()
 
 const searchQuery = ref('')
-const showAddModal = ref(false)
 const showLogoutConfirm = ref(false)
-
-const newCampus = ref({
-  name: '',
-  location: '',
-  plan: 'Standard Plan',
-  adminName: '',
-  adminEmail: '',
-  adminPassword: ''
-})
 
 const services = [
   { name: 'API Server', status: 'Operational', uptime: 99.9 },
@@ -285,13 +236,6 @@ const stats = computed(() => {
   ]
 })
 
-const activities = ref([
-  { id: 1, text: 'New campus registered: Bulacan State University', time: '2 hours ago', color: '#000000' },
-  { id: 2, text: 'Subscription updated for JRMSU', time: '5 hours ago', color: '#000000' },
-  { id: 3, text: 'System backup completed successfully', time: '12 hours ago', color: '#000000' },
-  { id: 4, text: 'Slow response time detected in API node 2', time: '1 day ago', color: '#000000' }
-])
-
 function navigate(path) {
   router.push(path)
 }
@@ -304,44 +248,7 @@ function confirmLogout() {
   logout()
 }
 
-function manageDashboard(campus) {
-  localStorage.setItem('aura_impersonate_school_id', campus.id)
-  localStorage.setItem('aura_impersonate_school_name', campus.name)
-  localStorage.setItem('aura_impersonate_school_logo', campus.logo)
-  window.location.href = '/dashboard'
-}
 
-
-function handleRegister() {
-  if (!newCampus.value.name || !newCampus.value.location) {
-    alert('Please fill in all fields')
-    return
-  }
-  
-  const { addCampus } = useCampuses()
-  addCampus({
-    name: newCampus.value.name,
-    location: newCampus.value.location,
-    logo: '/src/data/jrmsu_icon.png',
-    plan: newCampus.value.plan.replace(' Plan', ''),
-    admin: {
-      name: newCampus.value.adminName || 'Pending',
-      email: newCampus.value.adminEmail || 'TBD',
-      password: newCampus.value.adminPassword || 'admin123'
-    }
-  })
-
-  activities.value.unshift({
-    id: Date.now(),
-    text: `New campus registered: ${newCampus.value.name}`,
-    time: 'Just now',
-    color: '#000000'
-  })
-  
-  // Reset and close
-  newCampus.value = { name: '', location: '', plan: 'Standard Plan', adminName: '', adminEmail: '', adminPassword: '' }
-  showAddModal.value = false
-}
 </script>
 
 <style scoped>

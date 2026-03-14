@@ -41,8 +41,7 @@ export function loadTheme(schoolSettings = null) {
     const impersonateLogo = localStorage.getItem('aura_impersonate_school_logo')
 
     if (impersonateId) {
-        // In a real app, we'd fetch the specific theme colors for this school_id.
-        // For now, we'll use a dynamic primary color if it's JRMSU (id 2) to show it working.
+        // ...Existing impersonation logic...
         const isJrmsu = parseInt(impersonateId) === 2
         return {
             ...defaultTheme,
@@ -50,6 +49,29 @@ export function loadTheme(schoolSettings = null) {
             primaryDark: isJrmsu ? '#00153D' : defaultTheme.primaryDark,
             schoolName: impersonateName || defaultTheme.schoolName,
             schoolLogo: impersonateLogo || defaultTheme.schoolLogo,
+        }
+    }
+
+    // NEW: Check if current user is a student assigned to a campus
+    const userJSON = localStorage.getItem('aura_user')
+    if (userJSON) {
+        try {
+            const user = JSON.parse(userJSON)
+            const schoolId = user.student_profile?.school_id
+            if (schoolId) {
+                const campuses = JSON.parse(localStorage.getItem('aura_campuses') || '[]')
+                const mySchool = campuses.find(c => c.id === parseInt(schoolId))
+                if (mySchool) {
+                    return {
+                        ...defaultTheme,
+                        schoolName: mySchool.name,
+                        schoolLogo: mySchool.logo,
+                        // In production, we'd also load colors from mySchool.settings
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Error loading student theme:', e)
         }
     }
 

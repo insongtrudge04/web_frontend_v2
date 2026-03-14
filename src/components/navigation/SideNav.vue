@@ -2,7 +2,7 @@
   <!-- Desktop Left Sidebar -->
   <aside
     class="hidden md:flex fixed left-4 top-1/2 -translate-y-1/2 z-50 flex-col items-center bg-[#0A0A0A] shadow-2xl"
-    style="width: 52px; border-radius: 32px; min-height: 380px;"
+    style="width: 52px; border-radius: 32px; min-height: 520px;"
     aria-label="Desktop navigation"
   >
     <!-- Nav icons (top section) -->
@@ -179,11 +179,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Home, User, Calendar, BarChart2, Maximize2, Send, Building2, LayoutDashboard, LogOut, Users } from 'lucide-vue-next'
+import { Home, User, Calendar, BarChart2, Maximize2, Send, Building2, LayoutDashboard, LogOut, Users, Bell, CreditCard, ShieldCheck, Megaphone } from 'lucide-vue-next'
 import { activeAuraLogo } from '@/config/theme.js'
 import { useAuth } from '@/composables/useAuth.js'
+import { mockSsgMembers } from '@/data/mockData.js'
 
 const isChatExpanded = ref(false)
 const chatInput = ref('')
@@ -225,17 +226,43 @@ try {
   roles = []
 }
 const isSuperAdmin = (roles || []).some(r => r?.role?.name === 'super_admin' || r?.role?.name === 'superadmin')
+const isAdmin = (roles || []).some(r => r?.role?.name === 'admin')
+const isSsgMember = (roles || []).some(r => r?.role?.name === 'ssg')
 
-const navItems = isSuperAdmin ? [
-  { name: 'Dashboard',   route: '/super-admin',          icon: LayoutDashboard },
-  { name: 'Campuses',    route: '/super-admin/campuses', icon: Building2 },
-  { name: 'Profile',     route: '/dashboard/profile',    icon: User },
-] : [
-  { name: 'Home',      route: '/dashboard',            icon: Home },
-  { name: 'Profile',   route: '/dashboard/profile',    icon: User },
-  { name: 'Schedule',  route: '/dashboard/schedule',   icon: Calendar },
-  { name: 'Analytics', route: '/dashboard/analytics',  icon: BarChart2 },
-]
+const navItems = computed(() => {
+  if (isSuperAdmin) {
+    return [
+      { name: 'Dashboard',     route: '/super-admin',               icon: LayoutDashboard },
+      { name: 'Campuses',      route: '/super-admin/campuses',      icon: Building2 },
+      { name: 'Notifications', route: '/super-admin/notifications', icon: Bell },
+      { name: 'Subscriptions', route: '/super-admin/subscriptions', icon: CreditCard },
+      { name: 'Profile',       route: '/dashboard/profile',         icon: User },
+    ]
+  }
+
+  if (isAdmin) {
+    return [
+      { name: 'Overview',        route: '/admin',               icon: LayoutDashboard },
+      { name: 'SSG Officials',   route: '/admin/ssg',           icon: ShieldCheck },
+      { name: 'Student List',    route: '/admin/students',      icon: Users },
+    ]
+  }
+  
+  const items = [
+    { name: 'Home',          route: '/dashboard',               icon: Home },
+    { name: 'Announcements', route: '/dashboard/announcements', icon: Megaphone },
+    { name: 'Events',        route: '/dashboard/events',        icon: Calendar },
+    { name: 'Schedule',      route: '/dashboard/schedule',      icon: Calendar },
+    { name: 'Analytics',     route: '/dashboard/analytics',     icon: BarChart2 },
+    { name: 'Profile',       route: '/dashboard/profile',       icon: User },
+  ]
+  
+  if (isSsgMember) {
+    items.splice(1, 0, { name: 'SSG Portal', route: '/ssg/portal', icon: LayoutDashboard })
+  }
+  
+  return items
+})
 
 const router = useRouter()
 const route  = useRoute()

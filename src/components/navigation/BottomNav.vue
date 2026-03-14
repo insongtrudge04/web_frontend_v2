@@ -87,10 +87,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Home, User, Calendar, BarChart2, LayoutDashboard, Building2, LogOut, Users } from 'lucide-vue-next'
+import { Home, User, Calendar, BarChart2, LayoutDashboard, Building2, LogOut, Users, CreditCard, ShieldCheck } from 'lucide-vue-next'
 import { useAuth } from '@/composables/useAuth.js'
+import { mockSsgMembers } from '@/data/mockData.js'
 
 const showLogoutConfirm = ref(false)
 
@@ -102,17 +103,41 @@ try {
   roles = []
 }
 const isSuperAdmin = (roles || []).some(r => r?.role?.name === 'super_admin' || r?.role?.name === 'superadmin')
+const isAdmin = (roles || []).some(r => r?.role?.name === 'admin')
+const isSsgMember = (roles || []).some(r => r?.role?.name === 'ssg')
 
-const navItems = isSuperAdmin ? [
-  { name: 'Dashboard',   route: '/super-admin',          icon: LayoutDashboard },
-  { name: 'Campuses',    route: '/super-admin/campuses', icon: Building2 },
-  { name: 'Profile',     route: '/dashboard/profile',    icon: User },
-] : [
-  { name: 'Home',      route: '/dashboard',            icon: Home },
-  { name: 'Profile',   route: '/dashboard/profile',    icon: User },
-  { name: 'Schedule',  route: '/dashboard/schedule',   icon: Calendar },
-  { name: 'Analytics', route: '/dashboard/analytics',  icon: BarChart2 },
-]
+const navItems = computed(() => {
+  if (isSuperAdmin) {
+    return [
+      { name: 'Dashboard',     route: '/super-admin',               icon: LayoutDashboard },
+      { name: 'Campuses',      route: '/super-admin/campuses',      icon: Building2 },
+      { name: 'Subscriptions', route: '/super-admin/subscriptions', icon: CreditCard },
+      { name: 'Profile',       route: '/dashboard/profile',         icon: User },
+    ]
+  }
+
+  if (isAdmin) {
+    return [
+      { name: 'SSG',      route: '/admin/ssg',           icon: ShieldCheck },
+      { name: 'Students', route: '/admin/students',      icon: Users },
+      { name: 'Profile',  route: '/dashboard/profile',    icon: User },
+    ]
+  }
+
+  const items = [
+    { name: 'Home',      route: '/dashboard',            icon: Home },
+    { name: 'Profile',   route: '/dashboard/profile',    icon: User },
+    { name: 'Schedule',  route: '/dashboard/schedule',   icon: Calendar },
+  ]
+  
+  if (isSsgMember) {
+    items.push({ name: 'SSG', route: '/ssg/portal', icon: LayoutDashboard })
+  } else {
+    items.push({ name: 'Analytics', route: '/dashboard/analytics', icon: BarChart2 })
+  }
+
+  return items
+})
 
 const router = useRouter()
 const route = useRoute()

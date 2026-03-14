@@ -2,21 +2,21 @@ import api from './api'
 
 export const userService = {
   async getMe() {
-    // Development bypass for Super Admin
-    if (localStorage.getItem('aura_token') === 'aura_dev_token_superadmin') {
-      const { mockSuperAdminUser } = await import('@/data/mockData.js')
-      const impersonateId = localStorage.getItem('aura_impersonate_school_id')
+    const cachedUser = localStorage.getItem('aura_user')
+    if (cachedUser) {
+      const user = JSON.parse(cachedUser)
+      const { mockSsgRoles } = await import('@/data/mockData.js')
+      const rolesJSON = localStorage.getItem('aura_user_roles')
+      const roles = rolesJSON ? JSON.parse(rolesJSON) : []
       
-      if (impersonateId) {
-        return { 
-          ...mockSuperAdminUser, 
-          school_id: parseInt(impersonateId),
-          impersonating: true 
-        }
+      return {
+        ...user,
+        roles: roles,
+        is_active: true,
+        created_at: new Date().toISOString()
       }
-      return mockSuperAdminUser
     }
-    
+
     const response = await api.get('/users/me/')
     return response.data
   },

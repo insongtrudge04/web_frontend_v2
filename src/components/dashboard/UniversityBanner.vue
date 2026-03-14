@@ -25,6 +25,9 @@
           <ArrowRight :size="14" color="var(--color-surface)" :stroke-width="2.5" />
         </span>
         <span class="text-[12px] font-semibold" style="color: var(--color-surface);">Latest Announcement</span>
+        <div v-if="unreadCount > 0" class="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[9px] font-black text-white">
+          {{ unreadCount }}
+        </div>
       </button>
     </div>
 
@@ -53,6 +56,10 @@ const props = defineProps({
     type: String,
     default: '/logos/university_logo.svg',
   },
+  unreadCount: {
+    type: Number,
+    default: 0
+  }
 })
 
 defineEmits(['announcement-click'])

@@ -25,7 +25,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isDevToken = localStorage.getItem('aura_token') === 'aura_dev_token_superadmin'
+    const token = localStorage.getItem('aura_token')
+    const isDevToken = token && (token.startsWith('aura_dev_token_') || token.startsWith('aura_student_token_'))
     
     if (error.response?.status === 401 && !isDevToken) {
       localStorage.removeItem('aura_token')

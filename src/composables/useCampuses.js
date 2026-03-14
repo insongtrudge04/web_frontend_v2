@@ -13,7 +13,22 @@ try {
 }
 
 // Create a globally shared ref
-const campuses = ref(initialCampuses)
+const campuses = ref((Array.isArray(initialCampuses) ? initialCampuses : []).map(campus => {
+    // Sync real student counts from localStorage
+    const savedStudents = localStorage.getItem(`aura_students_${campus.id}`)
+    if (savedStudents) {
+        try {
+            const studentsList = JSON.parse(savedStudents)
+            return {
+                ...campus,
+                students: studentsList.length
+            }
+        } catch (e) {
+            console.error(`Error syncing students for campus ${campus.id}:`, e)
+        }
+    }
+    return campus
+}))
 
 // Watch for changes and save to localStorage
 watch(campuses, (newVal) => {
@@ -38,9 +53,30 @@ export function useCampuses() {
         }
     }
 
+    function refreshStudentCounts() {
+        campuses.value = campuses.value.map(campus => {
+            const savedStudents = localStorage.getItem(`aura_students_${campus.id}`)
+            if (savedStudents) {
+                try {
+                    const studentsList = JSON.parse(savedStudents)
+                    return { ...campus, students: studentsList.length }
+                } catch (e) {}
+            }
+            return campus
+        })
+    }
+
+    // Listen for storage changes (e.g. students added in another tab/window)
+    window.addEventListener('storage', (e) => {
+        if (e.key && e.key.startsWith('aura_students_')) {
+            refreshStudentCounts()
+        }
+    })
+
     return {
         campuses,
         addCampus,
-        updateCampus
+        updateCampus,
+        refreshStudentCounts
     }
 }

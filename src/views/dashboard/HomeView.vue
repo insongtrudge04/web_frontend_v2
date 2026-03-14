@@ -3,9 +3,13 @@
     <!-- TopBar -->
     <TopBar
       :user="currentUser"
-      :unread-count="unreadAnnouncements"
+      :unread-count="unreadCount"
       @toggle-notifications="showNotifications = !showNotifications"
     />
+
+    <Transition name="fade">
+      <NotificationsPanel v-if="showNotifications" @close="showNotifications = false" />
+    </Transition>
 
     <!-- Page Title -->
     <div class="mt-1 px-1 flex items-center justify-between">
@@ -76,6 +80,7 @@
           class="md:flex-1"
           :school-name="schoolSettings.school_name"
           :school-logo="schoolSettings.logo_url"
+          :unread-count="unreadAnnouncements"
           @announcement-click="handleAnnouncementClick"
         />
       </Transition>
@@ -84,22 +89,30 @@
       <Transition name="card-slide-delay" appear>
         <EventsCard
           class="md:flex-1"
-          :events="events"
+          :events="filteredUpcomingEvents"
           @see-event="handleSeeEvent"
         />
       </Transition>
     </div>
 
+    <!-- SSG Action Cards (If member) -->
+    <Transition name="fade" appear>
+      <div v-if="isSsgMember">
+        <h2 class="text-[16px] font-bold mt-4 px-1" style="color: var(--color-text-primary);">SSG Quick Actions</h2>
+        <SSGActionCards />
+      </div>
+    </Transition>
+
     <!-- Upcoming events list (additional quick-view) -->
-    <div v-if="upcomingEvents.length > 1" class="mt-2">
+    <div v-if="filteredUpcomingEvents.length > 1" class="mt-2">
       <h2 class="text-[16px] font-bold mb-3 px-1" style="color: var(--color-text-primary);">Upcoming Events</h2>
       <div class="flex flex-col gap-3">
         <TransitionGroup name="list" appear>
           <div
-            v-for="(event, i) in upcomingEvents.slice(1)"
+            v-for="(event, i) in filteredUpcomingEvents.slice(1)"
             :key="event.id"
             class="rounded-2xl px-4 py-3.5 flex items-center gap-4 shadow-sm cursor-pointer transition-all duration-150 hover:shadow-md hover:scale-[1.01] active:scale-[0.99]"
-            style="background: var(--color-surface);"
+            style="background: var(--color-surface)"
             @click="handleSeeEvent(event)"
           >
             <!-- Date badge -->
@@ -145,64 +158,119 @@ import { Search, X } from 'lucide-vue-next'
 import TopBar from '@/components/dashboard/TopBar.vue'
 import UniversityBanner from '@/components/dashboard/UniversityBanner.vue'
 import EventsCard from '@/components/dashboard/EventsCard.vue'
+import SSGActionCards from '@/components/ssg/SSGActionCards.vue'
+import NotificationsPanel from '@/components/notifications/NotificationsPanel.vue'
 
-import { mockCurrentUser, mockEvents, mockSchoolSettings, mockAnnouncements } from '@/data/mockData.js'
+import { mockEvents, mockSchoolSettings, mockAnnouncements, mockSsgMembers } from '@/data/mockData.js'
 import { loadTheme, applyTheme, activeAuraLogo } from '@/config/theme.js'
 import { userService } from '@/services/userService.js'
 import { eventService } from '@/services/eventService.js'
+import { useNotifications } from '@/composables/useNotifications.js'
+import { useAuth } from '@/composables/useAuth.js'
+import { useSSG } from '@/composables/useSSG.js' // Assuming this is where getPendingEvents and getAnnouncements come from
+
+const { user: dynamicUser } = useAuth()
+const { getPendingEvents, getAnnouncements, pendingEvents, announcements: ssgAnnouncements } = useSSG()
 
 // --- State ---
 const searchQuery = ref('')
 const showNotifications = ref(false)
 const isLoading = ref(true)
+const { unreadCount, addNotification } = useNotifications() // Destructure addNotification
 
 // --- Data ---
-const currentUser = ref(mockCurrentUser)
-const events = ref(mockEvents)
-const announcements = ref(mockAnnouncements)
-const schoolSettings = ref({
-  ...mockSchoolSettings,
-  school_name: localStorage.getItem('aura_impersonate_school_name') || mockSchoolSettings.school_name,
-  logo_url: localStorage.getItem('aura_impersonate_school_logo') || mockSchoolSettings.logo_url
+const currentUser = computed(() => dynamicUser.value || {})
+
+const isImpersonating = computed(() => !!localStorage.getItem('aura_impersonate_school_id'))
+
+const filteredAnnouncements = computed(() => {
+  const schoolId = currentUser.value?.student_profile?.school_id
+  if (!schoolId) return mockAnnouncements
+  return ssgAnnouncements.value.filter(a => a.school_id === schoolId)
 })
 
-// --- Fetch Data ---
-onMounted(async () => {
-  // Apply theme (handles both normal and impersonated school themes)
-  applyTheme(loadTheme())
+const unreadAnnouncements = computed(() =>
+  filteredAnnouncements.value.filter((a) => !a.is_read).length
+)
 
+const filteredUpcomingEvents = computed(() => {
+  const schoolId = currentUser.value?.student_profile?.school_id
+  if (!schoolId) return mockEvents
+  
+  const now = new Date()
+  const sevenDaysFromNow = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000))
+  
+  const campusEvents = pendingEvents.value.filter(e => {
+    const isMySchool = e.school_id === schoolId
+    const isApproved = e.status === 'upcoming'
+    const eventDate = new Date(e.start_datetime)
+    const isWithinSevenDays = eventDate >= now && eventDate <= sevenDaysFromNow
+    
+    return isMySchool && isApproved && isWithinSevenDays
+  })
+  
+  return campusEvents.length > 0 ? campusEvents : []
+})
+
+function checkUpcomingEventNotifications() {
+  const now = new Date()
+  const schoolId = currentUser.value?.student_profile?.school_id
+  if (!schoolId) return
+
+  pendingEvents.value.forEach(event => {
+    if (event.school_id === schoolId && event.status === 'upcoming') {
+      const eventDate = new Date(event.start_datetime)
+      const diffMs = eventDate - now
+      const diffHours = diffMs / (1000 * 60 * 60)
+      
+      const notifiedKey = `aura_notified_event_${event.id}`
+      if (diffHours > 0 && diffHours <= 24 && !localStorage.getItem(notifiedKey)) {
+        addNotification({
+          title: 'Event Reminder!',
+          message: `${event.name} is happening in less than 24 hours at ${event.location}.`,
+          type: 'event'
+        })
+        localStorage.setItem(notifiedKey, 'true')
+      }
+    }
+  })
+}
+
+const isSsgMember = computed(() => {
+  const roles = currentUser.value?.roles || []
+  return roles.some(r => r?.role?.name === 'ssg')
+})
+
+const schoolSettings = computed(() => {
+  const impName = localStorage.getItem('aura_impersonate_school_name')
+  const impLogo = localStorage.getItem('aura_impersonate_school_logo')
+  if (impName) {
+    return { ...mockSchoolSettings, school_name: impName, logo_url: impLogo }
+  }
+  const studentSchoolId = currentUser.value?.student_profile?.school_id
+  if (studentSchoolId) {
+    const campuses = JSON.parse(localStorage.getItem('aura_campuses') || '[]')
+    const mySchool = campuses.find(c => c.id === parseInt(studentSchoolId))
+    if (mySchool) {
+      return { ...mockSchoolSettings, school_name: mySchool.name, logo_url: mySchool.logo }
+    }
+  }
+  return mockSchoolSettings
+})
+
+onMounted(async () => {
+  applyTheme(loadTheme())
   try {
     isLoading.value = true
-    
-    // Fetch user profile
-    const user = await userService.getMe()
-    if (user) currentUser.value = user
-    
-    // Update theme if school settings are available in user profile
-    // (This depends on the API shape, adjusting to user.school_id logic if needed)
-    
-    // Fetch events
-    const realEvents = await eventService.getEvents({ limit: 10 })
-    if (realEvents && realEvents.length > 0) {
-      events.value = realEvents
-    }
+    await getPendingEvents()
+    await getAnnouncements()
+    checkUpcomingEventNotifications()
   } catch (error) {
     console.error('Error fetching home data:', error)
   } finally {
     isLoading.value = false
   }
 })
-
-// --- Computed ---
-const isImpersonating = computed(() => !!localStorage.getItem('aura_impersonate_school_id'))
-
-const upcomingEvents = computed(() =>
-  events.value.filter((e) => e.status === 'upcoming' || e.status === 'ongoing')
-)
-
-const unreadAnnouncements = computed(() =>
-  announcements.value.filter((a) => !a.is_read).length
-)
 
 // --- Formatters ---
 function formatMonth(dt) {
@@ -213,6 +281,16 @@ function formatMonth(dt) {
 function formatDay(dt) {
   if (!dt) return ''
   return new Date(dt).getDate()
+}
+
+function formatDateShort(iso) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString('en-US', { 
+    month: 'short', 
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  })
 }
 
 function statusStyle(status) {
@@ -227,8 +305,16 @@ function statusStyle(status) {
 
 // --- Handlers ---
 function handleAnnouncementClick() {
-  // TODO: navigate to announcements page or open modal
-  console.log('Announcement clicked')
+  const latest = filteredAnnouncements.value[0]
+  if (latest) {
+    addNotification({
+      title: `Latest: ${latest.title}`,
+      message: latest.content,
+      type: 'info'
+    })
+    // Mark as read (mock)
+    latest.is_read = true
+  }
 }
 
 function handleSeeEvent(event) {

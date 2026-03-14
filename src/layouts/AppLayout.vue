@@ -4,13 +4,8 @@
     <!-- Desktop Sidebar (left) -->
     <SideNav />
 
-    <!-- Main content area -->
     <main
-      class="min-h-screen transition-all duration-300"
-      :class="[
-        'md:ml-[80px]',   // sidebar width offset on desktop
-        'pb-28 md:pb-8',  // bottom padding for mobile nav
-      ]"
+      class="min-h-screen transition-all duration-300 md:ml-[80px] pb-28 md:pb-8"
     >
       <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade" mode="out-in">

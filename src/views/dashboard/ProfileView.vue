@@ -38,8 +38,8 @@
 
       <!-- Details Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Academic Info -->
-        <div class="bg-white rounded-[32px] p-8 shadow-sm border border-gray-100 space-y-6">
+        <!-- Academic Info (Only for Students) -->
+        <div v-if="user.student_profile" class="bg-white rounded-[32px] p-8 shadow-sm border border-gray-100 space-y-6">
           <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
             <GraduationCap :size="24" class="text-[var(--color-primary)]" />
             Academic Information
@@ -61,6 +61,24 @@
             <div class="flex flex-col gap-1 border-b border-gray-50 pb-3">
               <span class="text-gray-500 font-medium">Program</span>
               <span class="text-gray-900 font-bold">{{ user.student_profile?.program?.name || 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campus Info (For Admins) -->
+        <div v-else class="bg-white rounded-[32px] p-8 shadow-sm border border-gray-100 space-y-6">
+          <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+            <GraduationCap :size="24" class="text-[var(--color-primary)]" />
+            University Management
+          </h2>
+          <div class="space-y-4">
+             <div class="flex justify-between border-b border-gray-50 pb-3">
+              <span class="text-gray-500 font-medium">University</span>
+              <span class="text-gray-900 font-bold">{{ schoolName }}</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-50 pb-3">
+              <span class="text-gray-500 font-medium">Access Level</span>
+              <span class="text-gray-900 font-bold">Administrative</span>
             </div>
           </div>
         </div>
@@ -147,6 +165,22 @@ const showLogoutConfirm = ref(false)
 const user = ref(null)
 const isLoading = ref(true)
 const { logout } = useAuth()
+
+const schoolName = computed(() => {
+  // 1. Check if inspecting
+  const impName = localStorage.getItem('aura_impersonate_school_name')
+  if (impName) return impName
+  
+  // 2. Check student's university
+  const schoolId = user.value?.student_profile?.school_id
+  if (schoolId) {
+    const campuses = JSON.parse(localStorage.getItem('aura_campuses') || '[]')
+    const mySchool = campuses.find(c => c.id === parseInt(schoolId))
+    if (mySchool) return mySchool.name
+  }
+  
+  return 'Aura University'
+})
 
 onMounted(async () => {
   try {

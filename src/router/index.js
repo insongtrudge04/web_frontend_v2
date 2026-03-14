@@ -1,10 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-    // Redirect root to Super Admin
+    // Auth routes (no layout)
     {
         path: '/',
-        redirect: '/super-admin'
+        name: 'Login',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { requiresGuest: true },
     },
 
     // Student dashboard routes (wrapped in AppLayout)
@@ -33,6 +35,16 @@ const routes = [
                 name: 'Analytics',
                 component: () => import('@/views/dashboard/AnalyticsView.vue'),
             },
+            {
+                path: 'announcements',
+                name: 'Announcements',
+                component: () => import('@/views/dashboard/AnnouncementsView.vue'),
+            },
+            {
+                path: 'events',
+                name: 'Events',
+                component: () => import('@/views/dashboard/EventsView.vue'),
+            },
         ],
     },
 
@@ -52,6 +64,54 @@ const routes = [
                 name: 'CampusManagement',
                 component: () => import('@/views/super-admin/CampusManagementView.vue'),
             },
+            {
+                path: 'notifications',
+                name: 'NotificationManagement',
+                component: () => import('@/views/super-admin/NotificationManagementView.vue'),
+            },
+            {
+                path: 'subscriptions',
+                name: 'SubscriptionManagement',
+                component: () => import('@/views/super-admin/SubscriptionManagementView.vue'),
+            },
+        ],
+    },
+
+    // Campus Admin routes
+    {
+        path: '/admin',
+        component: () => import('@/layouts/AppLayout.vue'),
+        meta: { requiresAuth: true, role: 'admin' },
+        children: [
+            {
+                path: '',
+                name: 'CampusAdminDashboard',
+                component: () => import('@/views/campus-admin/DashboardView.vue'),
+            },
+            {
+                path: 'ssg',
+                name: 'SSGManagement',
+                component: () => import('@/views/ssg/SSGManagementView.vue'),
+            },
+            {
+                path: 'students',
+                name: 'StudentManagement',
+                component: () => import('@/views/campus-admin/StudentManagementView.vue'),
+            },
+        ],
+    },
+
+    // SSG Member routes
+    {
+        path: '/ssg',
+        component: () => import('@/layouts/AppLayout.vue'),
+        meta: { requiresAuth: true },
+        children: [
+            {
+                path: 'portal',
+                name: 'SSGPortal',
+                component: () => import('@/views/ssg/DashboardView.vue'),
+            },
         ],
     },
 ]
@@ -61,15 +121,36 @@ const router = createRouter({
     routes,
 })
 
-// Simplified Navigation guard for direct access
+// Navigation guard
 router.beforeEach((to, _from, next) => {
-    // Ensure we have a mock token for development if login is removed
-    if (!localStorage.getItem('aura_token')) {
-        localStorage.setItem('aura_token', 'aura_dev_bypass_token')
-        localStorage.setItem('aura_user_roles', JSON.stringify([{ role: { id: 1, name: 'super_admin' } }]))
+    const isAuthenticated = !!localStorage.getItem('aura_token')
+    const rolesJSON = localStorage.getItem('aura_user_roles')
+    let roles = []
+    try {
+        roles = rolesJSON ? JSON.parse(rolesJSON) : []
+    } catch (e) {
+        roles = []
     }
-    
-    next()
+
+    const isSuperAdmin = (roles || []).some(r => r?.role?.name === 'super_admin' || r?.role?.name === 'superadmin')
+    const isAdmin = (roles || []).some(r => r?.role?.name === 'admin')
+
+    if (to.meta.requiresAuth && !isAuthenticated) {
+        next({ name: 'Login' })
+    } else if (to.meta.requiresGuest && isAuthenticated) {
+        // Redirect based on role
+        if (isSuperAdmin) {
+            next({ name: 'SuperAdminDashboard' })
+        } else {
+            next({ name: 'Home' })
+        }
+    } else if (to.meta.role === 'super_admin' && !isSuperAdmin) {
+        next({ name: 'Home' })
+    } else if (to.meta.role === 'admin' && !isAdmin) {
+        next({ name: 'Home' })
+    } else {
+        next()
+    }
 })
 
 export default router

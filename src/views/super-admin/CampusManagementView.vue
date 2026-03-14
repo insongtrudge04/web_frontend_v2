@@ -59,11 +59,11 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div v-for="campus in filteredCampuses" :key="campus.id" 
           class="rounded-[40px] p-8 border shadow-sm hover:shadow-xl transition-all group flex flex-col gap-6"
-          style="background: var(--color-card-bg); border-color: var(--color-border);"
-        >
+          style="background: var(--color-card-bg); border-color: var(--color-border);">
           <div class="flex justify-between items-start">
             <div class="w-16 h-16 rounded-3xl flex items-center justify-center p-3" style="background: var(--color-input-bg);">
-               <img :src="campus.logo" class="w-full h-full object-contain" :alt="campus.name" />
+               <img v-if="campus.logo" :src="campus.logo" class="w-full h-full object-contain" :alt="campus.name" />
+               <Building2 v-else :size="32" class="text-indigo-500" />
             </div>
             <div :class="campus.status === 'Active' ? 'bg-indigo-500/10 text-[#6366F1]' : 'bg-red-500/10 text-red-500'" class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">
               {{ campus.status }}
@@ -82,26 +82,44 @@
           <div class="grid grid-cols-2 gap-4 py-6 border-y" style="border-color: var(--color-border);">
              <div>
                <span class="text-[10px] font-bold uppercase tracking-widest block mb-1" style="color: var(--color-text-muted);">Students</span>
-               <span class="text-[16px] font-black" style="color: var(--color-text-primary);">{{ campus.students.toLocaleString() }}</span>
+               <span class="text-[16px] font-black" style="color: var(--color-text-primary);">{{ (campus.students || 0).toLocaleString() }}</span>
              </div>
              <div>
                <span class="text-[10px] font-bold uppercase tracking-widest block mb-1" style="color: var(--color-text-muted);">Staff</span>
-               <span class="text-[16px] font-black" style="color: var(--color-text-primary);">{{ campus.staff.toLocaleString() }}</span>
+               <span class="text-[16px] font-black" style="color: var(--color-text-primary);">{{ (campus.staff || 0).toLocaleString() }}</span>
              </div>
           </div>
 
-          <div v-if="campus.admin" class="flex flex-col gap-1">
-            <span class="text-[10px] font-black uppercase tracking-widest" style="color: var(--color-text-muted);">Primary Admin</span>
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black" style="background: var(--color-input-bg); color: var(--color-text-secondary);">
-                {{ campus.admin.name.charAt(0) }}
-              </div>
-              <div>
-                <p class="text-[12px] font-black leading-none" style="color: var(--color-text-primary);">{{ campus.admin.name }}</p>
-                <p class="text-[10px] font-bold" style="color: var(--color-text-muted);">{{ campus.admin.email }}</p>
-              </div>
-            </div>
-          </div>
+          <div class="grid grid-cols-2 gap-4 py-6 border-y" style="border-color: var(--color-border);">
+             <div v-if="campus.admin" class="flex flex-col gap-1">
+               <span class="text-[10px] font-black uppercase tracking-widest" style="color: var(--color-text-muted);">Campus Admin</span>
+               <div class="flex items-center gap-2">
+                 <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-indigo-500/10 text-indigo-400">
+                   {{ campus.admin.name.charAt(0) }}
+                 </div>
+                 <div>
+                   <p class="text-[12px] font-black leading-none" style="color: var(--color-text-primary);">{{ campus.admin.name }}</p>
+                   <p class="text-[10px] font-bold" style="color: var(--color-text-muted);">Institutional Account</p>
+                 </div>
+               </div>
+             </div>
+             <div v-if="getSSGLeadForCampus(campus.id)" class="flex flex-col gap-1">
+               <span class="text-[10px] font-black uppercase tracking-widest text-[#F59E0B]">SSG Lead</span>
+               <div class="flex items-center gap-2">
+                 <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black bg-amber-500/10 text-amber-500">
+                   {{ getSSGLeadForCampus(campus.id).first_name.charAt(0) }}
+                 </div>
+                 <div>
+                   <p class="text-[12px] font-black leading-none" style="color: var(--color-text-primary);">{{ getSSGLeadForCampus(campus.id).first_name }} {{ getSSGLeadForCampus(campus.id).last_name }}</p>
+                   <p class="text-[10px] font-bold" style="color: var(--color-text-muted);">{{ getSSGLeadForCampus(campus.id).roleName }}</p>
+                 </div>
+               </div>
+             </div>
+             <div v-else class="flex flex-col gap-1 opacity-40">
+               <span class="text-[10px] font-black uppercase tracking-widest" style="color: var(--color-text-muted);">SSG Lead</span>
+               <p class="text-[10px] font-bold italic">Not Appointed</p>
+             </div>
+           </div>
 
           <div class="flex flex-col gap-3 mt-auto">
             <div class="flex justify-between items-center px-5 py-4 rounded-3xl" style="background: var(--color-input-bg);">
@@ -333,9 +351,35 @@ import { useRouter } from 'vue-router'
 import { Plus, Search, Filter, MoreHorizontal, MapPin, CreditCard, ChevronRight, Pencil, Building2, LayoutDashboard, Bell, Moon } from 'lucide-vue-next'
 import { isDarkMode, toggleDarkMode } from '@/config/theme.js'
 import { useCampuses } from '@/composables/useCampuses.js'
+import { useSSG } from '@/composables/useSSG.js'
 
 const { campuses, addCampus, updateCampus } = useCampuses()
+const { getLead } = useSSG()
 const router = useRouter()
+
+// Helper to get SSG Lead per campus without switching context
+function getSSGLeadForCampus(schoolId) {
+  // We can temporarily spoof the impersonation ID for useSSG or use a specialized fetch
+  // For the mock, we'll just check localStorage directly or use a clean instance
+  const savedMembers = localStorage.getItem(`aura_ssg_members_${schoolId}`)
+  const savedRoles = localStorage.getItem(`aura_ssg_roles_${schoolId}`)
+  
+  if (!savedMembers || !savedRoles) return null
+  
+  try {
+    const members = JSON.parse(savedMembers)
+    const roles = JSON.parse(savedRoles)
+    
+    if (members.length === 0) return null
+    
+    const presidentRole = roles.find(r => r.name === 'President' || r.id === 1)
+    const lead = members.find(m => m.role_id === (presidentRole?.id || 1)) || members[0]
+    
+    return { ...lead, roleName: roles.find(r => r.id === lead.role_id)?.name || 'Member' }
+  } catch(e) {
+    return null
+  }
+}
 
 const searchQuery = ref('')
 const filterStatus = ref('all')
@@ -364,11 +408,8 @@ const editForm = ref({
 
 const editingCampusId = ref(null)
 
-// Managed by useCampuses composable
-
-
 const filteredCampuses = computed(() => {
-    return campuses.value.filter(c => {
+    return (campuses.value || []).filter(c => {
         const matchesSearch = (c.name?.toLowerCase() || '').includes(searchQuery.value.toLowerCase()) || 
                              (c.location?.toLowerCase() || '').includes(searchQuery.value.toLowerCase())
         const matchesFilter = filterStatus.value === 'all' || c.status?.toLowerCase() === filterStatus.value
