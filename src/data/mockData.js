@@ -38,6 +38,7 @@ export const mockCampuses = [
     name: 'Rizal Technological University',
     location: 'Mandaluyong, Philippines',
     logo: '/logos/university_logo.svg',
+    color: '#6366F1',
     plan: 'Enterprise',
     students: 0,
     admin: {
@@ -51,6 +52,7 @@ export const mockCampuses = [
     name: 'Jose Rizal Memorial State University',
     location: 'Dapitan City, Philippines',
     logo: '/logos/university_logo.svg',
+    color: '#10B981',
     plan: 'Advanced',
     students: 0,
     admin: {

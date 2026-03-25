@@ -3,110 +3,94 @@
     <!-- Header Area -->
     <div class="mb-14 flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
-        <div class="flex items-center gap-3 mb-3">
-          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Communication</span>
-          <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">• Messaging Center</span>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-indigo-500/10 text-indigo-400 border border-indigo-500/10">Global Communication</span>
+          <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">• Hub Online</span>
         </div>
-        <h1 class="text-[42px] font-black tracking-tight leading-none" style="color: var(--color-text-primary);">Notifications</h1>
+        <h1 class="text-[32px] font-black tracking-tight" style="color: var(--color-text-primary);">Network Notifications</h1>
+        <p class="font-medium -mt-1" style="color: var(--color-text-muted);">Broadcast system updates and coordinate campus-wide protocols.</p>
       </div>
 
       <div class="flex items-center gap-4">
         <button 
           @click="showDispatchModal = true"
-          class="h-14 bg-[#0F172A] text-white px-10 rounded-2xl font-black text-xs uppercase tracking-[0.2em] flex items-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-xl shadow-black/20"
+          class="h-14 bg-black text-white px-10 rounded-2xl font-black text-xs uppercase tracking-[0.2em] flex items-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-xl shadow-black/20"
         >
-          <Send :size="18" /> Send Broadcast
+          <Send :size="18" /> Compose Broadcast
         </button>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
-      <!-- Main Content: Logs -->
-      <div class="lg:col-span-8 space-y-8">
-        <div class="p-10 rounded-[56px] border shadow-sm" style="background: var(--color-card-bg); border-color: var(--color-border);">
-          <div class="flex items-center justify-between mb-10">
-            <h3 class="text-2xl font-black" style="color: var(--color-text-primary);">Notification History</h3>
-            <div class="flex gap-2">
-              <button class="w-10 h-10 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-zinc-500 hover:text-white transition-all"><Search :size="16" /></button>
-              <button class="px-6 h-10 rounded-xl bg-white/5 border border-white/5 text-[10px] font-black uppercase tracking-widest text-[#6366F1] hover:bg-white/10 transition-all">Export Archive</button>
-            </div>
+    <div class="space-y-4">
+      <!-- Minimalist Top Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl border" style="background: var(--color-card-bg); border-color: var(--color-border);">
+        <div class="flex items-center gap-8">
+          <div class="flex items-center gap-3">
+             <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+             <span class="text-[11px] font-black uppercase tracking-widest" style="color: var(--color-text-primary);">Systems Live</span>
           </div>
-
-          <div class="space-y-4">
-            <div 
-              v-for="log in dispatchLogs" 
-              :key="log.id" 
-              class="group p-6 rounded-[32px] border border-white/0 hover:border-white/5 hover:bg-white/5 transition-all flex items-center justify-between"
-            >
-              <div class="flex items-center gap-6">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center border shadow-inner" :style="{ background: log.type === 'Critical' ? 'rgba(239, 68, 68, 0.05)' : 'rgba(99, 102, 241, 0.05)', borderColor: log.type === 'Critical' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(99, 102, 241, 0.1)' }">
-                  <Bell :size="24" :class="log.type === 'Critical' ? 'text-red-500' : 'text-indigo-400'" />
-                </div>
-                <div>
-                  <p class="text-lg font-black leading-tight mb-1" style="color: var(--color-text-primary);">{{ log.subject }}</p>
-                  <p class="text-[11px] font-bold text-slate-500 uppercase tracking-tighter">
-                    {{ log.target }} • {{ log.time }} • <span class="text-indigo-400">{{ log.type }}</span>
-                  </p>
-                </div>
-              </div>
-              <div class="text-right flex flex-col items-end gap-1">
-                <span class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest bg-white/5" style="color: var(--color-text-primary);">{{ log.status }}</span>
-                <p class="text-[10px] font-bold text-slate-600 truncate max-w-[150px]">{{ log.preview }}</p>
-              </div>
-            </div>
+          <div class="h-4 w-[1px] bg-zinc-800"></div>
+          <div class="flex items-center gap-4">
+             <div>
+               <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Active Nodes</p>
+               <p class="text-sm font-black" style="color: var(--color-text-primary);">42 Institutional Clusters</p>
+             </div>
+             <div>
+               <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Queue</p>
+               <p class="text-sm font-black text-emerald-500">Synchronized</p>
+             </div>
           </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+           <div class="relative">
+             <Search :size="14" class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+             <input type="text" placeholder="Filter transmissions..." class="h-10 w-48 pl-9 pr-4 rounded-lg bg-black/5 border border-transparent focus:border-indigo-500/30 outline-none text-xs font-bold" style="color: var(--color-text-primary);" />
+           </div>
+           <button class="h-10 px-4 rounded-lg border border-zinc-800 text-[10px] font-black uppercase tracking-widest hover:bg-white/5 transition-all" style="color: var(--color-text-muted);">Export History</button>
         </div>
       </div>
 
-      <!-- Sidebar: Stats & Prefs -->
-      <div class="lg:col-span-4 space-y-6">
-        <!-- Reach Card -->
-        <div class="p-10 rounded-[48px] bg-[#0F172A] text-white relative overflow-hidden group shadow-2xl shadow-indigo-500/10">
-          <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition-all"></div>
-          <div class="relative z-10 space-y-6">
-            <div class="w-12 h-12 rounded-2xl bg-[#6366F1] flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <Globe :size="24" class="text-white" />
-            </div>
-            <div>
-              <h3 class="text-2xl font-black mb-2">Audience Reach</h3>
-              <p class="text-[13px] font-bold text-slate-400 leading-relaxed">Broadcasts are currently optimized for 42 registered campuses and 14k+ users.</p>
-            </div>
-            <button class="w-full py-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white text-xs font-black uppercase tracking-widest text-[#6366F1] transition-all">Deep Analytics</button>
-          </div>
+      <!-- High-Density Transmission Log -->
+      <div class="rounded-2xl border overflow-hidden" style="background: var(--color-card-bg); border-color: var(--color-border);">
+        <!-- Table Header -->
+        <div class="grid grid-cols-12 gap-4 px-6 py-3 border-b border-white/[0.03] bg-black/5">
+           <div class="col-span-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">Type</div>
+           <div class="col-span-5 text-[10px] font-black uppercase tracking-widest text-zinc-500">Subject / Intelligence Payload</div>
+           <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-zinc-500">Target Segment</div>
+           <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-zinc-500">Timestamp</div>
+           <div class="col-span-2 text-right text-[10px] font-black uppercase tracking-widest text-zinc-500">Status</div>
         </div>
 
-        <!-- Gmail Sync -->
-        <div class="p-8 rounded-[40px] border border-white/5 space-y-6" style="background: var(--color-card-bg);">
-          <div class="flex items-center gap-4">
-            <div class="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/10 flex items-center justify-center text-red-500">
-              <Mail :size="20" />
+        <!-- List Content -->
+        <div class="divide-y divide-white/[0.03]">
+          <div 
+            v-for="log in dispatchLogs" 
+            :key="log.id" 
+            class="grid grid-cols-12 gap-4 px-6 py-4 items-center hover:bg-indigo-500/[0.02] transition-colors cursor-default"
+          >
+            <div class="col-span-1 flex justify-start">
+               <component :is="log.type.includes('Email') ? Mail : Bell" :size="16" :class="log.type.includes('Email') ? 'text-red-500/80' : 'text-indigo-400/80'" />
             </div>
-            <div>
-              <p class="text-sm font-black leading-none mb-1" style="color: var(--color-text-primary);">Gmail Relay</p>
-              <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-tighter">Active Sync • 88% Quota</p>
+            
+            <div class="col-span-5 space-y-0.5">
+               <p class="text-[13px] font-black" style="color: var(--color-text-primary);">{{ log.subject }}</p>
+               <p class="text-[11px] font-medium text-zinc-500 truncate pr-10">{{ log.preview }}</p>
             </div>
-          </div>
-          <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-            <div class="h-full bg-red-500 w-[88%] shadow-[0_0_10px_rgba(239,68,68,0.5)]"></div>
-          </div>
-        </div>
 
-        <!-- System Preferences -->
-        <div class="p-10 rounded-[48px] border border-white/5" style="background: var(--color-card-bg); border-color: var(--color-border);">
-          <h3 class="text-xl font-black mb-8" style="color: var(--color-text-primary);">Config</h3>
-          <div class="space-y-8">
-            <div v-for="pref in systemPreferences" :key="pref.label" class="flex items-center justify-between group">
-              <div>
-                <p class="text-[13px] font-black group-hover:text-indigo-400 transition-colors" style="color: var(--color-text-primary);">{{ pref.label }}</p>
-                <p class="text-[10px] font-bold text-zinc-500">{{ pref.desc }}</p>
-              </div>
-              <button 
-                @click="pref.enabled = !pref.enabled"
-                class="w-10 h-5 rounded-full relative transition-all duration-300"
-                :class="pref.enabled ? 'bg-indigo-500' : 'bg-white/10'"
-              >
-                <div class="absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-all duration-300" :class="pref.enabled ? 'translate-x-5' : 'translate-x-0'"></div>
-              </button>
+            <div class="col-span-2">
+               <span class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest border border-white/5" :style="{ backgroundColor: getTargetColor(log.target) + '10', color: getTargetColor(log.target) }">
+                 {{ log.target }}
+               </span>
+            </div>
+
+            <div class="col-span-2">
+               <p class="text-[11px] font-bold text-zinc-400 font-mono">{{ log.time }}</p>
+            </div>
+
+            <div class="col-span-2 flex items-center justify-end gap-2">
+               <div class="w-1.5 h-1.5 rounded-full bg-emerald-500/50"></div>
+               <span class="text-[10px] font-black uppercase tracking-widest text-zinc-400">{{ log.status }}</span>
             </div>
           </div>
         </div>
@@ -117,56 +101,73 @@
     <Transition name="fade">
       <div v-if="showDispatchModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
         <div class="absolute inset-0 bg-black/90 backdrop-blur-xl" @click="showDispatchModal = false"></div>
-        <div class="relative w-full max-w-2xl p-12 rounded-[56px] border shadow-2xl space-y-10" style="background: var(--color-card-bg); border-color: var(--color-border);">
-          <div>
-            <h2 class="text-3xl font-black mb-2" style="color: var(--color-text-primary);">Compose Notification</h2>
-            <p class="text-sm font-bold text-zinc-500">Coordinate and authorize a network-wide broadcast.</p>
+        <div class="relative w-full max-w-2xl p-12 rounded-[56px] border shadow-2xl space-y-8" style="background: var(--color-card-bg); border-color: var(--color-border);">
+          <div v-if="!isSending">
+            <h2 class="text-2xl font-black mb-1" style="color: var(--color-text-primary);">Compose Broadcast</h2>
+            <p class="text-sm font-bold text-zinc-500">Coordinate a high-priority network-wide transmission.</p>
           </div>
           
-          <div class="space-y-6">
-            <div class="space-y-2">
-              <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Broadcast Subject</label>
-              <input v-model="broadcastData.subject" type="text" placeholder="e.g. System Protocol Update" class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-lg" style="color: var(--color-text-primary);" />
-            </div>
-            
-            <div class="space-y-2">
-              <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Transmission Target</label>
-              <select v-model="broadcastData.target" class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold" style="color: var(--color-text-primary);">
-                <option>All Campuses (Students & Staff)</option>
-                <option>Campus Administrators Only</option>
-                <option>SSG Members Only</option>
-                <option>Platform Technicians</option>
-              </select>
-            </div>
-
-            <div class="space-y-2">
-              <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Message Payload</label>
-              <textarea v-model="broadcastData.body" rows="5" placeholder="Enter transmission data..." class="w-full p-8 rounded-[32px] bg-white/5 border-none outline-none font-bold resize-none" style="color: var(--color-text-primary);"></textarea>
+          <div v-if="!isSending" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Transmission Target</label>
+                <select v-model="broadcastData.target" class="w-full h-14 px-6 rounded-2xl bg-white/5 border border-white/5 outline-none font-bold text-sm cursor-pointer appearance-none" style="color: var(--color-text-primary);">
+                  <option value="All Members">All Members (Global)</option>
+                  <option value="Campus Administrators">Campus Administrators</option>
+                  <option value="SSG Officials">SSG Officials</option>
+                  <option value="Registered Students">Registered Students</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Subject Line</label>
+                <input v-model="broadcastData.subject" type="text" placeholder="e.g. Protocol Refresh" class="w-full h-14 px-6 rounded-2xl bg-white/5 border border-white/5 outline-none font-bold text-sm" style="color: var(--color-text-primary);" />
+              </div>
             </div>
 
-            <div class="p-8 rounded-[32px] bg-red-500/5 border border-red-500/10 flex items-center justify-between group">
+            <div class="space-y-2">
+              <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Message Content</label>
+              <textarea v-model="broadcastData.body" rows="4" placeholder="Enter transmission data..." class="w-full p-6 rounded-[28px] bg-white/5 border border-white/5 outline-none font-bold text-sm resize-none" style="color: var(--color-text-primary);"></textarea>
+            </div>
+
+            <div class="p-6 rounded-[28px] bg-white/5 border border-white/10 flex items-center justify-between group">
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-500 shadow-lg shadow-red-500/5">
-                  <Mail :size="20" />
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-500">
+                  <Mail :size="18" />
                 </div>
                 <div>
-                  <p class="text-sm font-black text-white">Gmail Relay Overlay</p>
-                  <p class="text-[10px] font-bold text-zinc-500">Replicate broadcast to institutional Gmail accounts.</p>
+                  <p class="text-xs font-black text-white">Institutional Email Wrap</p>
+                  <p class="text-[10px] font-bold text-zinc-500">Mirror broadcast to verified school Gmails.</p>
                 </div>
               </div>
               <button 
                 @click="broadcastData.sendEmail = !broadcastData.sendEmail"
-                class="w-12 h-6 rounded-full relative transition-all duration-300"
+                class="w-10 h-5 rounded-full relative transition-all duration-300"
                 :class="broadcastData.sendEmail ? 'bg-red-500' : 'bg-white/10'"
               >
-                <div class="absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300" :class="broadcastData.sendEmail ? 'translate-x-6' : 'translate-x-0'"></div>
+                <div class="absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-all duration-300" :class="broadcastData.sendEmail ? 'translate-x-5' : 'translate-x-0'"></div>
               </button>
             </div>
           </div>
 
-          <div class="flex gap-4">
-            <button @click="showDispatchModal = false" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-widest text-zinc-500">Abort</button>
-            <button @click="handleDispatch" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-[0.2em] bg-[#6366F1] text-white hover:scale-105 active:scale-95 transition-all shadow-xl shadow-[#6366F1]/20">
+          <!-- Sending Animation State -->
+          <div v-if="isSending" class="py-20 flex flex-col items-center text-center gap-8">
+             <div class="relative">
+                <div class="w-24 h-24 rounded-full border-4 border-white/5 border-t-indigo-500 animate-spin"></div>
+                <Send :size="32" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-indigo-500 animate-pulse" />
+             </div>
+             <div>
+                <h3 class="text-2xl font-black mb-2" style="color: var(--color-text-primary);">Broadcasting Node...</h3>
+                <p class="text-sm font-bold text-zinc-500 uppercase tracking-[0.2em] animate-pulse">Synchronizing cluster data</p>
+             </div>
+          </div>
+
+          <div v-if="!isSending" class="flex gap-4 pt-4">
+            <button @click="showDispatchModal = false" class="flex-1 py-4.5 rounded-full font-black text-xs uppercase tracking-widest text-zinc-500">Abort</button>
+            <button 
+              @click="handleDispatch" 
+              class="flex-1 py-4.5 rounded-full font-black text-xs uppercase tracking-[0.2em] text-white hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-indigo-500/20"
+              style="background: var(--color-primary);"
+            >
               {{ broadcastData.sendEmail ? 'Dispatch & Email' : 'Dispatch Node' }}
             </button>
           </div>
@@ -185,12 +186,19 @@ const showDispatchModal = ref(false)
 const broadcastData = reactive({
   subject: '',
   body: '',
-  target: 'All Campuses (Students & Staff)',
+  target: 'All Members',
   sendEmail: true
 })
 
+const isSending = ref(false)
+
 async function handleDispatch() {
   if (!broadcastData.subject || !broadcastData.body) return
+  
+  isSending.value = true
+  
+  // Simulate network broadcast
+  await new Promise(resolve => setTimeout(resolve, 2000))
   
   const newLog = {
     id: Date.now(),
@@ -199,13 +207,23 @@ async function handleDispatch() {
     type: broadcastData.sendEmail ? 'Email + System' : 'System',
     preview: broadcastData.body.substring(0, 60) + '...',
     time: 'Just Now',
-    status: 'Delivered'
+    status: 'Optimized'
   }
 
   dispatchLogs.value.unshift(newLog)
   broadcastData.subject = ''
   broadcastData.body = ''
+  isSending.value = false
   showDispatchModal.value = false
+}
+
+function getTargetColor(target) {
+  switch(target) {
+    case 'Campus Administrators': return '#6366F1';
+    case 'SSG Officials': return '#F59E0B';
+    case 'Registered Students': return '#10B981';
+    default: return '#94A3B8';
+  }
 }
 
 const dispatchLogs = ref([

@@ -89,7 +89,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Home, User, Calendar, BarChart2, LayoutDashboard, Building2, LogOut, Users, CreditCard, ShieldCheck } from 'lucide-vue-next'
+import { Home, User, Calendar, BarChart2, LayoutDashboard, Building2, LogOut, Users, ShieldCheck, Bell } from 'lucide-vue-next'
 import { useAuth } from '@/composables/useAuth.js'
 import { mockSsgMembers } from '@/data/mockData.js'
 
@@ -111,7 +111,7 @@ const navItems = computed(() => {
     return [
       { name: 'Dashboard',     route: '/super-admin',               icon: LayoutDashboard },
       { name: 'Campuses',      route: '/super-admin/campuses',      icon: Building2 },
-      { name: 'Subscriptions', route: '/super-admin/subscriptions', icon: CreditCard },
+      { name: 'Notifs',        route: '/super-admin/notifications', icon: Bell },
       { name: 'Profile',       route: '/dashboard/profile',         icon: User },
     ]
   }

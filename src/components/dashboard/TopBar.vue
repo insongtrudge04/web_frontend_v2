@@ -42,9 +42,18 @@
         @click.stop="handleLogout"
         class="flex items-center overflow-hidden max-w-0 opacity-0 transition-all duration-300 ease-in-out whitespace-nowrap group-hover:max-w-[150px] group-hover:opacity-100 group-hover:ml-6 group-hover:mr-1 group-[.is-expanded]:max-w-[150px] group-[.is-expanded]:opacity-100 group-[.is-expanded]:ml-6 group-[.is-expanded]:mr-1 hover:opacity-75 cursor-pointer"
       >
-        <LogOut :size="18" color="#FF0B0B" :stroke-width="2.5" class="mr-2" />
-        <span class="text-[14px] font-medium" style="color: #FF0B0B; letter-spacing: -0.02em;">Sign Out</span>
+        <LogOut :size="18" class="mr-2 text-red-500" :stroke-width="2.5" />
+        <span class="text-[14px] font-medium text-red-500" style="letter-spacing: -0.02em;">Sign Out</span>
       </div>
+    </button>
+
+    <!-- Super Admin Exit Management Button -->
+    <button 
+      v-if="isSuperAdmin && impersonateId"
+      @click="exitImpersonation"
+      class="bg-[#0F172A] text-white px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-xl shadow-black/20 ml-4 h-11"
+    >
+      <ArrowLeft :size="14" /> Exit Management
     </button>
 
     <!-- Right side actions -->
@@ -130,7 +139,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Bell, Moon, LogOut } from 'lucide-vue-next'
+import { Bell, Moon, LogOut, ArrowLeft } from 'lucide-vue-next'
 import { isDarkMode, toggleDarkMode } from '@/config/theme.js'
 import { useAuth } from '@/composables/useAuth.js'
 
@@ -157,6 +166,23 @@ function handleLogout() {
 
 function confirmLogout() {
   logout()
+}
+
+const rolesJSON = localStorage.getItem('aura_user_roles')
+let roles = []
+try {
+  roles = rolesJSON ? JSON.parse(rolesJSON) : []
+} catch (e) {
+  roles = []
+}
+const isSuperAdmin = (roles || []).some(r => r?.role?.name === 'super_admin' || r?.role?.name === 'superadmin')
+const impersonateId = computed(() => localStorage.getItem('aura_impersonate_school_id'))
+
+function exitImpersonation() {
+  localStorage.removeItem('aura_impersonate_school_id')
+  localStorage.removeItem('aura_impersonate_school_name')
+  localStorage.removeItem('aura_impersonate_school_logo')
+  router.push('/super-admin')
 }
 
 const displayName = computed(() => {

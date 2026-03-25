@@ -4,7 +4,7 @@
     <div class="mb-14 flex items-center justify-between">
       <div>
         <div class="flex items-center gap-3 mb-2">
-          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Governance</span>
+          <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter border" :style="{ color: 'var(--color-primary)', backgroundColor: 'color-mix(in srgb, var(--color-primary), transparent 90%)', borderColor: 'color-mix(in srgb, var(--color-primary), transparent 80%)' }">Governance</span>
           <span class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">• Council Oversight Hub</span>
         </div>
         <h1 class="text-[42px] font-black tracking-tight leading-none" style="color: var(--color-text-primary);">SSG Management</h1>
@@ -15,7 +15,7 @@
           @click="showNotifications = !showNotifications"
           class="w-12 h-12 rounded-full flex items-center justify-center transition-all bg-white/5 border border-white/5 hover:bg-white/10 relative"
         >
-          <Bell :size="20" :style="{ color: unreadCount > 0 ? '#6366F1' : 'var(--color-text-muted)' }" />
+          <Bell :size="18" :style="{ color: unreadCount > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)' }" />
           <div v-if="unreadCount > 0" class="absolute top-3.5 right-3.5 w-1.5 h-1.5 bg-red-500 rounded-full"></div>
         </button>
       </div>
@@ -31,13 +31,15 @@
       >
         <span 
           class="text-xs font-black uppercase tracking-[0.2em] transition-colors"
-          :class="activeTab === tab ? 'text-[#6366F1]' : 'text-zinc-500'"
+          :class="activeTab === tab ? '' : 'text-zinc-500'"
+          :style="activeTab === tab ? { color: 'var(--color-primary)' } : {}"
         >
           {{ tab === 'roles' ? 'Roles & Permissions' : 'Council Members' }}
         </span>
         <div 
           v-if="activeTab === tab"
-          class="absolute bottom-0 left-0 right-0 h-1 bg-[#6366F1] rounded-full shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+          class="absolute bottom-0 left-0 right-0 h-1 rounded-full"
+          :style="{ backgroundColor: 'var(--color-primary)', boxShadow: '0 0 10px var(--color-primary)' }"
         ></div>
       </button>
     </div>
@@ -67,25 +69,34 @@
                style="background: var(--color-card-bg); border-color: var(--color-border);"
              >
                 <div class="flex items-center gap-6">
-                   <div class="w-16 h-16 rounded-2xl bg-indigo-500/5 flex items-center justify-center text-indigo-400 font-black text-2xl border border-white/5 shadow-inner">
+                   <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl border border-white/5 shadow-inner" :style="{ color: 'var(--color-primary)', backgroundColor: 'color-mix(in srgb, var(--color-primary), transparent 90%)' }">
                       {{ member.first_name?.charAt(0) }}
                    </div>
                    <div>
                       <h3 class="font-black text-xl leading-tight mb-1" style="color: var(--color-text-primary);">{{ member.first_name }} {{ member.last_name }}</h3>
                       <div class="flex items-center gap-4">
-                         <span class="text-[9px] font-black uppercase tracking-widest text-[#6366F1] bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/10">{{ getRoleName(member.role_id) }}</span>
+                         <span class="text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full border" :style="{ color: 'var(--color-primary)', backgroundColor: 'color-mix(in srgb, var(--color-primary), transparent 90%)', borderColor: 'color-mix(in srgb, var(--color-primary), transparent 80%)' }">{{ getRoleName(member.role_id) }}</span>
                          <span class="text-[11px] font-bold text-zinc-500">{{ member.email }}</span>
                       </div>
                    </div>
                 </div>
                 
-                <div class="flex items-center gap-8">
-                   <div class="hidden md:flex flex-col items-end">
-                      <span class="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-1">Status</span>
-                      <span class="text-xs font-black text-emerald-500 uppercase tracking-tighter">Verified Official</span>
+                <div class="flex items-center gap-3">
+                   <div class="hidden md:flex flex-col items-end mr-2">
+                       <span class="text-[9px] font-black text-zinc-500 uppercase tracking-widest mb-1">Status</span>
+                       <span class="text-xs font-black text-emerald-500 uppercase tracking-tighter">Verified Official</span>
                    </div>
-                   <button class="w-10 h-10 rounded-xl bg-red-500/5 text-red-500 hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 flex items-center justify-center">
-                      <Trash2 :size="18" />
+                   <button 
+                    @click="openEditModal(member)"
+                    class="w-10 h-10 rounded-xl bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10 transition-all opacity-0 group-hover:opacity-100 flex items-center justify-center"
+                   >
+                      <Edit3 :size="16" />
+                   </button>
+                   <button 
+                    @click="handleDeleteMember(member)"
+                    class="w-10 h-10 rounded-xl bg-red-500/5 text-red-500 hover:bg-red-500 hover:text-white transition-all opacity-0 group-hover:opacity-100 flex items-center justify-center"
+                   >
+                      <Trash2 :size="16" />
                    </button>
                 </div>
              </div>
@@ -95,12 +106,12 @@
         <!-- Roles View -->
         <div v-else key="roles" class="grid grid-cols-1 lg:grid-cols-2 gap-10">
           <div v-for="role in roles" :key="role.id" class="p-10 rounded-[56px] border shadow-sm relative overflow-hidden group min-h-[400px] flex flex-col" style="background: var(--color-card-bg); border-color: var(--color-border);">
-            <div class="absolute -right-24 -top-24 w-64 h-64 bg-[#6366F1]/5 rounded-full blur-3xl group-hover:bg-[#6366F1]/10 transition-all duration-700"></div>
+            <div class="absolute -right-24 -top-24 w-64 h-64 rounded-full blur-3xl group-hover:opacity-20 transition-all duration-700" :style="{ backgroundColor: 'var(--color-primary)', opacity: 0.05 }"></div>
             
             <div class="flex justify-between items-start relative z-10 mb-10">
               <div>
                  <h3 class="text-3xl font-black mb-1 capitalize" style="color: var(--color-text-primary);">{{ role.name }}</h3>
-                 <p class="text-[10px] font-black text-[#6366F1] uppercase tracking-[0.2em] mt-3">Governance Access Node</p>
+                 <p class="text-[10px] font-black uppercase tracking-[0.2em] mt-3" :style="{ color: 'var(--color-primary)' }">Governance Access Node</p>
               </div>
               <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-zinc-500">
                 <Shield :size="24" />
@@ -112,13 +123,14 @@
                 class="flex items-center justify-between py-5 border-b border-white/0 hover:border-white/5 transition-all group/perm"
               >
                 <div>
-                  <span class="text-[14px] font-black group-hover/perm:text-indigo-400 transition-colors" style="color: var(--color-text-primary);">{{ perm.label }}</span>
+                  <span class="text-[14px] font-black transition-colors" :style="{ color: 'var(--color-text-primary)' }">{{ perm.label }}</span>
                   <p class="text-[10px] font-bold text-zinc-500 mt-1 max-w-[240px]">{{ perm.desc }}</p>
                 </div>
                 <button 
                   @click="togglePermission(role, perm.id)"
                   class="w-11 h-6 rounded-full relative transition-all duration-500 flex items-center px-1"
-                  :class="role.permissions?.includes(perm.id) ? 'bg-[#6366F1]' : 'bg-white/10'"
+                  :class="role.permissions?.includes(perm.id) ? '' : 'bg-white/10'"
+                  :style="role.permissions?.includes(perm.id) ? { backgroundColor: 'var(--color-primary)' } : {}"
                 >
                   <div class="w-4 h-4 rounded-full bg-white transition-all duration-500 shadow-sm" :style="{ transform: role.permissions?.includes(perm.id) ? 'translateX(20px)' : 'translateX(0)' }"></div>
                 </button>
@@ -126,8 +138,8 @@
             </div>
           </div>
           
-          <button @click="showAddRoleModal = true" class="p-12 rounded-[56px] border-2 border-dashed border-white/5 flex flex-col items-center justify-center gap-6 hover:border-[#6366F1]/50 hover:bg-white/5 transition-all group h-full min-h-[400px]">
-            <div class="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center text-zinc-500 group-hover:text-[#6366F1] group-hover:scale-110 transition-all shadow-inner">
+          <button @click="showAddRoleModal = true" class="p-12 rounded-[56px] border-2 border-dashed border-white/5 flex flex-col items-center justify-center gap-6 hover:bg-white/5 transition-all group h-full min-h-[400px]" :style="{ borderColor: 'color-mix(in srgb, var(--color-primary), transparent 80%)' }">
+            <div class="w-20 h-20 rounded-3xl bg-white/5 flex items-center justify-center text-zinc-500 group-hover:scale-110 transition-all shadow-inner" :style="{ color: 'var(--color-primary)' }">
               <Plus :size="32" />
             </div>
             <div class="text-center">
@@ -139,27 +151,26 @@
       </Transition>
     </div>
 
-    <!-- Appoint Modal -->
+    <!-- Appoint/Edit Modal -->
     <Transition name="fade">
-      <div v-if="showAssignModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/95 backdrop-blur-xl" @click="showAssignModal = false"></div>
+      <div v-if="showAssignModal || showEditModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-xl" @click="closeMemberModal"></div>
         <div class="relative w-full max-w-2xl p-14 rounded-[56px] border shadow-2xl overflow-y-auto max-h-[90vh] space-y-12" style="background: var(--color-card-bg); border-color: var(--color-border);">
           <div>
-            <h2 class="text-4xl font-black mb-3" style="color: var(--color-text-primary);">Appoint Official</h2>
-            <p class="text-sm font-bold text-zinc-500">Onboard a student into the institutional council.</p>
+            <h2 class="text-4xl font-black mb-3" style="color: var(--color-text-primary);">{{ showEditModal ? 'Update Official' : 'Appoint Official' }}</h2>
+            <p class="text-sm font-bold text-zinc-500">{{ showEditModal ? 'Modify the credentials and role of this official.' : 'Onboard a student into the institutional council.' }}</p>
           </div>
           
           <div class="grid grid-cols-1 gap-8">
             <div class="grid grid-cols-2 gap-6">
               <div class="space-y-3">
                 <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Legal First Name</label>
-                <!-- FIXED COLOR FOR VISIBILITY -->
                 <input 
                   v-model="assignment.first_name" 
                   type="text" 
                   placeholder="e.g. Juan" 
-                  class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
-                  style="color: var(--color-text-primary);" 
+                  class="w-full h-16 px-8 rounded-2xl bg-white/5 border border-white/10 outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
+                  style="color: var(--color-text-primary); background-color: var(--color-input-bg);" 
                 />
               </div>
               <div class="space-y-3">
@@ -168,8 +179,8 @@
                   v-model="assignment.last_name" 
                   type="text" 
                   placeholder="e.g. Dela Cruz" 
-                  class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
-                  style="color: var(--color-text-primary);" 
+                  class="w-full h-16 px-8 rounded-2xl bg-white/5 border border-white/10 outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
+                  style="color: var(--color-text-primary); background-color: var(--color-input-bg);" 
                 />
               </div>
             </div>
@@ -180,27 +191,41 @@
                 v-model="assignment.email" 
                 type="email" 
                 placeholder="official@university.edu" 
-                class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
-                style="color: var(--color-text-primary);" 
+                class="w-full h-16 px-8 rounded-2xl bg-white/5 border border-white/10 outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all" 
+                style="color: var(--color-text-primary); background-color: var(--color-input-bg);" 
                />
             </div>
             
-            <div class="space-y-3">
-              <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Council Designation</label>
-              <select 
-                v-model="assignment.role_id" 
-                class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-lg appearance-none cursor-pointer" 
-                style="color: var(--color-text-primary);"
-              >
-                <option value="" disabled>Select council position...</option>
-                <option v-for="role in roles" :key="role.id" :value="role.id">{{ role.name }}</option>
-              </select>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Council Designation</label>
+                <select 
+                  v-model="assignment.role_id" 
+                  class="w-full h-16 px-8 rounded-2xl bg-white/10 border border-white/10 outline-none font-black text-lg appearance-none cursor-pointer" 
+                  style="color: var(--color-text-primary); background-color: var(--color-input-bg);"
+                >
+                  <option value="" disabled class="bg-zinc-900">Select...</option>
+                  <option v-for="role in roles" :key="role.id" :value="role.id" class="bg-zinc-900">{{ role.name }}</option>
+                </select>
+              </div>
+              <div class="space-y-3">
+                <label class="text-[10px] font-black uppercase tracking-widest ml-1 text-zinc-500">Access Password</label>
+                <input 
+                  v-model="assignment.password" 
+                  type="text" 
+                  placeholder="Create password" 
+                  class="w-full h-16 px-8 rounded-2xl bg-white/5 border border-white/10 outline-none font-bold text-lg focus:ring-4 focus:ring-indigo-500/20 transition-all text-center" 
+                  style="color: var(--color-text-primary); background-color: var(--color-input-bg);" 
+                />
+              </div>
             </div>
           </div>
 
           <div class="flex gap-4">
-            <button @click="showAssignModal = false" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-widest text-slate-500 hover:text-white transition-all">Abort</button>
-            <button @click="handleAssign" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-[0.2em] bg-[#1E293B] text-white hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10">Appoint Council</button>
+            <button @click="closeMemberModal" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-widest text-zinc-500 hover:text-white transition-all">Abort</button>
+            <button @click="handleMemberAction" class="flex-1 py-5 rounded-full font-black text-xs uppercase tracking-[0.2em] text-white hover:scale-105 active:scale-95 transition-all shadow-xl" :style="{ backgroundColor: 'var(--color-primary)', boxShadow: '0 10px 15px -3px var(--color-primary)' }">
+              {{ showEditModal ? 'Save Changes' : 'Appoint Council' }}
+            </button>
           </div>
         </div>
       </div>
@@ -218,7 +243,7 @@
              <input v-model="newRole.name" type="text" placeholder="e.g. Media Officer" class="w-full h-16 px-8 rounded-2xl bg-white/5 border-none outline-none font-bold text-center text-lg" style="color: var(--color-text-primary);" />
              <div class="flex gap-4">
                 <button @click="showAddRoleModal = false" class="flex-1 py-4.5 rounded-full font-bold text-zinc-500">Back</button>
-                <button @click="handleAddRole" class="flex-1 py-4.5 rounded-full font-black bg-[#6366F1] text-white shadow-lg shadow-indigo-500/20">Initialize</button>
+                <button @click="handleAddRole" class="flex-1 py-4.5 rounded-full font-black text-white shadow-lg" :style="{ backgroundColor: 'var(--color-primary)', boxShadow: '0 10px 15px -3px var(--color-primary)' }">Initialize</button>
              </div>
           </div>
        </div>
@@ -231,17 +256,19 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { 
-  Shield, Users, Bell, Plus, Trash2
+  Shield, Users, Bell, Plus, Trash2, Edit3
 } from 'lucide-vue-next'
 import NotificationsPanel from '@/components/notifications/NotificationsPanel.vue'
 import { useNotifications } from '@/composables/useNotifications.js'
 import { useSSG } from '@/composables/useSSG.js'
 
-const { roles, members, getRoles, getMembers, assignMember, updateRole, addRole } = useSSG()
+const { roles, members, getRoles, getMembers, assignMember, updateMember, removeMember, updateRole, addRole } = useSSG()
 
 const schoolId = localStorage.getItem('aura_impersonate_school_id') || '0'
 const activeTab = ref('members')
 const showAssignModal = ref(false)
+const showEditModal = ref(false)
+const editingMemberId = ref(null)
 const showAddRoleModal = ref(false)
 const showNotifications = ref(false)
 const { unreadCount } = useNotifications()
@@ -258,7 +285,8 @@ const assignment = reactive({
   first_name: '',
   last_name: '',
   email: '',
-  role_id: ''
+  role_id: '',
+  password: ''
 })
 
 async function togglePermission(role, permId) {
@@ -278,45 +306,104 @@ function getRoleName(id) {
   return roles.value.find(r => r.id === id)?.name || 'Member'
 }
 
-async function handleAssign() {
+
+function openEditModal(member) {
+  editingMemberId.value = member.id
+  Object.assign(assignment, {
+    first_name: member.first_name,
+    last_name: member.last_name,
+    email: member.email,
+    role_id: member.role_id,
+    password: member.password || ''
+  })
+  showEditModal.value = true
+}
+
+function closeMemberModal() {
+  showAssignModal.value = false
+  showEditModal.value = false
+  editingMemberId.value = null
+  Object.assign(assignment, { first_name: '', last_name: '', email: '', role_id: '', password: '' })
+}
+
+async function handleMemberAction() {
   if (!assignment.first_name || !assignment.last_name || !assignment.email || !assignment.role_id) return
   
   const yearCur = new Date().getFullYear()
   const random = Math.floor(1000 + Math.random() * 9000)
   const student_id = `${schoolId}-${yearCur}-${random}`
   const ssg_id = `SSG-${schoolId}-${yearCur}-${random}`
-  const password = `${assignment.last_name.toLowerCase()}SSG123`
+  // Generate fallback if not provided
+  const generatedPassword = assignment.password || `${assignment.last_name.toLowerCase()}SSG123`
   const school_year = `${yearCur}-${yearCur + 1}`
 
-  const memberData = {
-    ...assignment,
-    password,
-    ssg_id, 
-    school_year,
-    school_id: parseInt(schoolId)
+  if (showEditModal.value) {
+    const memberData = {
+      ...assignment,
+      school_id: parseInt(schoolId)
+    }
+    // Update existing member in useSSG state
+    await updateMember(editingMemberId.value, memberData)
+    
+    // Sync with global students storage
+    const savedStudentsStr = localStorage.getItem(`aura_students_${schoolId}`)
+    if (savedStudentsStr) {
+        let students = JSON.parse(savedStudentsStr)
+        const idx = students.findIndex(s => s.email === memberData.email)
+        if (idx !== -1) {
+            students[idx] = { ...students[idx], ...assignment, ssg_role_id: assignment.role_id }
+            localStorage.setItem(`aura_students_${schoolId}`, JSON.stringify(students))
+        }
+    }
+  } else {
+    // Appoint new member
+    const memberData = {
+      ...assignment,
+      password: generatedPassword,
+      ssg_id, 
+      school_year,
+      school_id: parseInt(schoolId)
+    }
+    await assignMember(memberData)
+
+    const savedStudentsStr = localStorage.getItem(`aura_students_${schoolId}`)
+    let students = []
+    try { students = savedStudentsStr ? JSON.parse(savedStudentsStr) : [] } catch(e) {}
+    
+    students.push({
+      id: Date.now(),
+      ...assignment,
+      password,
+      student_id,
+      ssg_id,
+      status: 'active',
+      roles: [{ role: { id: 4, name: 'student' } }, { role: { id: 5, name: 'ssg' } }],
+      ssg_role_id: assignment.role_id
+    })
+    localStorage.setItem(`aura_students_${schoolId}`, JSON.stringify(students))
   }
 
-  await assignMember(memberData)
+  closeMemberModal()
+}
 
-  // Local state persistence for mock environment
-  const savedStudentsStr = localStorage.getItem(`aura_students_${schoolId}`)
-  let students = []
-  try { students = savedStudentsStr ? JSON.parse(savedStudentsStr) : [] } catch(e) {}
-  
-  students.push({
-    id: Date.now(),
-    ...assignment,
-    password,
-    student_id,
-    ssg_id,
-    status: 'active',
-    roles: [{ role: { id: 4, name: 'student' } }, { role: { id: 5, name: 'ssg' } }],
-    ssg_role_id: assignment.role_id
-  })
-  localStorage.setItem(`aura_students_${schoolId}`, JSON.stringify(students))
-
-  showAssignModal.value = false
-  Object.assign(assignment, { first_name: '', last_name: '', email: '', role_id: '' })
+async function handleDeleteMember(member) {
+  if (confirm(`Are you sure you want to remove ${member.first_name} from the council?`)) {
+    await removeMember(member.id)
+    
+    // Also remove SSG role/status from student record if needed
+    const savedStudentsStr = localStorage.getItem(`aura_students_${schoolId}`)
+    if (savedStudentsStr) {
+        let students = JSON.parse(savedStudentsStr)
+        const idx = students.findIndex(s => s.email === member.email)
+        if (idx !== -1) {
+            // Remove ssg role, keep student role
+            students[idx].roles = (students[idx].roles || []).filter(r => r.role.name !== 'ssg')
+            delete students[idx].ssg_id
+            delete students[idx].ssg_role_id
+            localStorage.setItem(`aura_students_${schoolId}`, JSON.stringify(students))
+        }
+    }
+  }
 }
 
 onMounted(async () => {

@@ -33,7 +33,7 @@
             class="w-11 h-11 rounded-full shadow-sm border flex items-center justify-center transition-colors"
             style="background: var(--color-card-bg); border-color: var(--color-border);"
           >
-            <Moon :size="20" :class="isDarkMode ? 'text-[#6366F1]' : ''" :style="!isDarkMode ? 'color: var(--color-text-secondary)' : ''" />
+            <Moon :size="20" :style="{ color: isDarkMode ? 'var(--color-primary)' : 'var(--color-text-secondary)' }" />
           </button>
         </div>
       </div>
@@ -50,8 +50,8 @@
           v-model="searchQuery"
           type="text"
           placeholder="Search for campuses, admins, or settings..."
-          class="w-full rounded-full px-7 py-4.5 text-[15px] font-medium pr-14 outline-none shadow-sm transition-all duration-150 focus:ring-4 focus:ring-[#6366F1]/10 border"
-          style="background: var(--color-card-bg); color: var(--color-text-always-dark); border-color: var(--color-border);"
+          class="w-full rounded-full px-7 py-4.5 text-[15px] font-medium pr-14 outline-none shadow-sm transition-all duration-150 focus:ring-4 border"
+          style="background: var(--color-card-bg); color: var(--color-text-always-dark); border-color: var(--color-border); --tw-ring-color: color-mix(in srgb, var(--color-primary), transparent 90%);"
         />
         <Search
           :size="20"
@@ -63,14 +63,14 @@
       <!-- Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         <div v-for="stat in stats" :key="stat.label" class="p-6 rounded-[32px] shadow-sm border flex flex-col gap-4" style="background: var(--color-card-bg); border-color: var(--color-border);">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center" :style="{ backgroundColor: stat.color + '15' }">
-            <component :is="stat.icon" :size="24" :style="{ color: isDarkMode ? '#6366F1' : stat.color }" />
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center" :style="{ backgroundColor: 'color-mix(in srgb, var(--color-primary), transparent 90%)' }">
+            <component :is="stat.icon" :size="24" style="color: var(--color-primary);" />
           </div>
           <div>
             <p class="text-[13px] font-bold uppercase tracking-widest" style="color: var(--color-text-muted);">{{ stat.label }}</p>
             <div class="flex items-end gap-2">
               <h3 class="text-3xl font-black leading-none" style="color: var(--color-text-primary);">{{ stat.value }}</h3>
-              <span class="text-[12px] font-bold text-[#6366F1] mb-0.5" v-if="stat.trend">+{{ stat.trend }}%</span>
+              <span class="text-[12px] font-bold mb-0.5" style="color: var(--color-primary);" v-if="stat.trend">+{{ stat.trend }}%</span>
             </div>
           </div>
         </div>
@@ -126,26 +126,7 @@
               </div>
             </div>
 
-            <div 
-              @click="navigate('/super-admin/subscriptions')"
-              class="p-8 rounded-[40px] border cursor-pointer group transition-all duration-300 hover:scale-[1.02] relative overflow-hidden shadow-sm"
-              style="background: var(--color-card-bg); border-color: var(--color-border);"
-            >
-              <div class="absolute -right-10 -top-10 w-32 h-32 bg-emerald-500 opacity-[0.03] rounded-full blur-2xl group-hover:opacity-[0.1] transition-all duration-500"></div>
-              
-              <div class="flex flex-col gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
-                  <CreditCard :size="24" />
-                </div>
-                <div>
-                  <h3 class="text-xl font-black" style="color: var(--color-text-primary);">Subscriptions</h3>
-                  <p class="text-sm font-bold opacity-60" style="color: var(--color-text-muted);">Manage billing plans and campus usage limits.</p>
-                </div>
-                <div class="flex items-center gap-2 text-emerald-500 font-black text-xs uppercase tracking-widest mt-2">
-                  Configure Plans <ArrowRight :size="14" />
-                </div>
-              </div>
-            </div>
+
             
 
         </div>
@@ -200,7 +181,7 @@ import { useRouter } from 'vue-router'
 import { 
   Search, Bell, Moon, TrendingUp, Building2, Users, Calendar, 
   ArrowRight, ChevronRight, Activity, Globe, ShieldCheck,
-  ExternalLink, Plus, FileText, Settings, LogOut, LayoutDashboard, CreditCard,
+  ExternalLink, Plus, FileText, Settings, LogOut, LayoutDashboard,
   Send
 } from 'lucide-vue-next'
 import { isDarkMode, toggleDarkMode } from '@/config/theme.js'

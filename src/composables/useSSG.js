@@ -47,6 +47,14 @@ export function useSSG() {
     async function assignMember(memberData) {
         current.members.unshift({ id: Date.now(), ...memberData, status: 'Active' })
     }
+    async function updateMember(memberId, data) {
+        const idx = current.members.findIndex(m => m.id === memberId)
+        if (idx !== -1) current.members[idx] = { ...current.members[idx], ...data }
+    }
+    async function removeMember(memberId) {
+        current.members = current.members.filter(m => m.id !== memberId)
+        ssgState.value[schoolId].members = current.members
+    }
 
     async function getPendingEvents() { return current.pendingEvents }
     async function createEvent(eventData) {
@@ -89,7 +97,7 @@ export function useSSG() {
         pendingEvents: computed(() => current.pendingEvents),
         announcements: computed(() => current.announcements),
         getRoles, addRole, updateRole, 
-        getMembers, assignMember,
+        getMembers, assignMember, updateMember, removeMember,
         getPendingEvents, createEvent, approveEvent, rejectEvent,
         createAnnouncement, getAnnouncements,
         getLead

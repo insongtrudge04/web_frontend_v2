@@ -181,7 +181,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Home, User, Calendar, BarChart2, Maximize2, Send, Building2, LayoutDashboard, LogOut, Users, Bell, CreditCard, ShieldCheck, Megaphone } from 'lucide-vue-next'
+import { Home, User, Calendar, BarChart2, Maximize2, Send, Building2, LayoutDashboard, LogOut, Users, Bell, ShieldCheck, Megaphone } from 'lucide-vue-next'
 import { activeAuraLogo } from '@/config/theme.js'
 import { useAuth } from '@/composables/useAuth.js'
 import { mockSsgMembers } from '@/data/mockData.js'
@@ -234,16 +234,16 @@ const navItems = computed(() => {
     return [
       { name: 'Dashboard',     route: '/super-admin',               icon: LayoutDashboard },
       { name: 'Campuses',      route: '/super-admin/campuses',      icon: Building2 },
-      { name: 'Subscriptions', route: '/super-admin/subscriptions', icon: CreditCard },
+      { name: 'Notifications', route: '/super-admin/notifications', icon: Bell },
       { name: 'Profile',       route: '/dashboard/profile',         icon: User },
     ]
   }
 
   if (isAdmin) {
     return [
-      { name: 'Overview',        route: '/admin',               icon: LayoutDashboard },
-      { name: 'SSG Officials',   route: '/admin/ssg',           icon: ShieldCheck },
-      { name: 'Student List',    route: '/admin/students',      icon: Users },
+      { name: 'University Dashboard', route: '/admin',               icon: LayoutDashboard },
+      { name: 'SSG Officials',        route: '/admin/ssg',           icon: ShieldCheck },
+      { name: 'Student List',         route: '/admin/students',      icon: Users },
     ]
   }
   

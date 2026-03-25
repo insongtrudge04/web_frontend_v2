@@ -34,8 +34,36 @@ export function loadTheme(schoolSettings = null) {
     const impersonateName = localStorage.getItem('aura_impersonate_school_name')
     const impersonateLogo = localStorage.getItem('aura_impersonate_school_logo')
 
-    if (impersonateId) {
-        const isJrmsu = parseInt(impersonateId) === 2
+    // If impersonating or a campus admin is logged in, check for their specific branding
+    let targetId = impersonateId || JSON.parse(localStorage.getItem('aura_user') || '{}')?.student_profile?.school_id
+
+    // Fallback for Super Admin (may not have a school_id)
+    if (!targetId) {
+        targetId = 'system'
+    }
+
+    if (targetId) {
+        const savedSettings = localStorage.getItem(`aura_campus_branding_${targetId}`)
+        // Also check for 'undefined' and 'null' strings just in case they were saved that way
+        const fallbackSettings = localStorage.getItem('aura_campus_branding_undefined') || 
+                                 localStorage.getItem('aura_campus_branding_null')
+        
+        const settingsRaw = savedSettings || fallbackSettings
+
+        if (settingsRaw) {
+            try {
+                const settings = JSON.parse(settingsRaw)
+                return {
+                    ...defaultTheme,
+                    ...settings,
+                    schoolName: impersonateName || settings.schoolName || defaultTheme.schoolName,
+                    schoolLogo: impersonateLogo || settings.schoolLogo || defaultTheme.schoolLogo,
+                }
+            } catch (e) { console.error('Error loading custom branding:', e) }
+        }
+
+        // Fallback or presets
+        const isJrmsu = parseInt(targetId) === 2
         return {
             ...defaultTheme,
             primaryColor: isJrmsu ? '#00205B' : defaultTheme.primaryColor,
@@ -110,9 +138,22 @@ export function applyTheme(theme) {
     const bannerTextColor = getContrastYIQ(theme.primaryColor)
     root.style.setProperty('--color-banner-text', bannerTextColor)
 
-    activeAuraLogo.value = isDarkMode.value || bannerTextColor === '#FFFFFF'
+    // The AURA logo color should depend on the background contrast it sits on
+    activeAuraLogo.value = bannerTextColor === '#FFFFFF'
         ? '/logos/aura_logo_white.png'
         : '/logos/aura_logo_black.png'
+}
+
+/**
+ * Utility to darken a hex color accurately
+ */
+export function darkenColor(hex, percent) {
+    const num = parseInt(hex.replace('#', ''), 16),
+        amt = Math.round(2.55 * percent),
+        R = (num >> 16) - amt,
+        G = (num >> 8 & 0x00FF) - amt,
+        B = (num & 0x0000FF) - amt;
+    return '#' + (0x1000000 + (R < 255 ? R < 0 ? 0 : R : 255) * 0x10000 + (G < 255 ? G < 0 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 0 ? 0 : B : 255)).toString(16).slice(1);
 }
 
 function getContrastYIQ(hexcolor) {

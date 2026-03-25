@@ -69,11 +69,7 @@ const routes = [
                 name: 'NotificationManagement',
                 component: () => import('@/views/super-admin/NotificationManagementView.vue'),
             },
-            {
-                path: 'subscriptions',
-                name: 'SubscriptionManagement',
-                component: () => import('@/views/super-admin/SubscriptionManagementView.vue'),
-            },
+
         ],
     },
 
@@ -97,6 +93,16 @@ const routes = [
                 path: 'students',
                 name: 'StudentManagement',
                 component: () => import('@/views/campus-admin/StudentManagementView.vue'),
+            },
+            {
+                path: 'branding',
+                name: 'CampusBranding',
+                component: () => import('@/views/campus-admin/CustomizationView.vue'),
+            },
+            {
+                path: 'security',
+                name: 'AccountSecurity',
+                component: () => import('@/views/campus-admin/AccountSecurityView.vue'),
             },
         ],
     },
@@ -135,6 +141,13 @@ router.beforeEach((to, _from, next) => {
     const isSuperAdmin = (roles || []).some(r => r?.role?.name === 'super_admin' || r?.role?.name === 'superadmin')
     const isAdmin = (roles || []).some(r => r?.role?.name === 'admin')
 
+    // Automatically clear impersonation if Super Admin navigates back to super-admin routes
+    if (to.path.startsWith('/super-admin') && isSuperAdmin) {
+        localStorage.removeItem('aura_impersonate_school_id')
+        localStorage.removeItem('aura_impersonate_school_name')
+        localStorage.removeItem('aura_impersonate_school_logo')
+    }
+
     if (to.meta.requiresAuth && !isAuthenticated) {
         next({ name: 'Login' })
     } else if (to.meta.requiresGuest && isAuthenticated) {
@@ -146,7 +159,7 @@ router.beforeEach((to, _from, next) => {
         }
     } else if (to.meta.role === 'super_admin' && !isSuperAdmin) {
         next({ name: 'Home' })
-    } else if (to.meta.role === 'admin' && !isAdmin) {
+    } else if (to.meta.role === 'admin' && !isAdmin && !isSuperAdmin) {
         next({ name: 'Home' })
     } else {
         next()
